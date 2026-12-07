@@ -13,6 +13,8 @@ Passwords, names and personal messages live only in your Google Sheet. None of t
 
 ### 1. Create the Google Sheet
 
+If the sheet was already created for you (tabs Employees, Responses and How to use), skip the `setupSheet` step below and go straight to pasting the code.
+
 1. Create a new Google Sheet (use the Google account where you want the emails to arrive)
 2. Open **Extensions > Apps Script**
 3. Delete the sample code and paste in the full contents of `apps-script/Code.gs`
