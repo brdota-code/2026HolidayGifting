@@ -1,0 +1,149 @@
+[hidden] { display: none !important; }
+
+:root {
+  --green: #1f4d3a;
+  --green-dark: #163a2b;
+  --red: #9b2c2c;
+  --gold: #b8913a;
+  --paper: #fffdf8;
+  --ink: #2a2a2a;
+  --muted: #6b6b6b;
+  --line: #e7e0d2;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--green-dark); }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 48px 16px;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: var(--ink);
+  background: radial-gradient(ellipse at top, #2b6650 0%, var(--green-dark) 70%) fixed;
+}
+
+.card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 680px;
+  background: var(--paper);
+  border-radius: 14px;
+  padding: 56px 56px 48px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  border-top: 6px solid var(--red);
+}
+
+.view { animation: fade 0.5s ease; }
+@keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+h1, h2, .letter {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+h1 {
+  text-align: center;
+  font-size: 2.6rem;
+  font-weight: 600;
+  color: var(--green);
+  margin: 8px 0 12px;
+}
+
+h2 {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: var(--green);
+  margin: 0 0 20px;
+  text-align: center;
+}
+
+.ornament { text-align: center; color: var(--gold); font-size: 1.4rem; }
+
+.lede { text-align: center; color: var(--muted); line-height: 1.6; max-width: 440px; margin: 0 auto 28px; }
+.muted { text-align: center; color: var(--muted); }
+
+#login form { max-width: 360px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+
+input, select, textarea {
+  width: 100%;
+  font: inherit;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--gold); outline-offset: 1px; border-color: var(--gold); }
+#password { text-align: center; letter-spacing: 0.08em; }
+
+.btn {
+  display: block;
+  width: 100%;
+  font: inherit;
+  font-weight: 600;
+  padding: 13px 20px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--green);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.btn:hover { background: var(--green-dark); }
+.btn:disabled { opacity: 0.6; cursor: wait; }
+.btn-ghost { background: transparent; color: var(--green); border: 1px solid var(--green); max-width: 240px; margin: 24px auto 0; }
+.btn-ghost:hover { background: #f1f5f2; }
+
+.error { color: var(--red); min-height: 1.2em; margin: 4px 0 0; text-align: center; font-size: 0.95rem; }
+
+/* Letter */
+.letter { font-size: 1.32rem; line-height: 1.65; }
+.letter p { margin: 0 0 1em; }
+.letter .signature { margin-top: 1.6em; }
+.letter .signature span { display: block; font-style: italic; font-size: 1.6rem; color: var(--green); margin-top: 4px; }
+
+.divider { text-align: center; margin: 40px 0 32px; border-top: 1px solid var(--line); height: 0; }
+.divider span { position: relative; top: -0.8em; background: var(--paper); padding: 0 12px; color: var(--gold); }
+
+/* Options */
+.options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+.option {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+  background: #fff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.option:hover { border-color: var(--gold); }
+.option.selected { border-color: var(--green); box-shadow: 0 0 0 1px var(--green); background: #f6faf7; }
+.option input { width: auto; margin-top: 4px; accent-color: var(--green); }
+.option strong { display: block; font-weight: 600; }
+.option small { color: var(--muted); }
+
+.fields { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+.fields label { font-weight: 500; font-size: 0.95rem; margin-top: 6px; }
+.optional { font-weight: 400; color: var(--muted); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* Gentle snowfall */
+.snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.flake { position: absolute; top: -10px; color: rgba(255, 255, 255, 0.7); animation: fall linear infinite; }
+@keyframes fall { to { transform: translateY(110vh); } }
+@media (prefers-reduced-motion: reduce) { .snow { display: none; } .view { animation: none; } }
+
+@media (max-width: 600px) {
+  body { padding: 20px 10px; }
+  .card { padding: 36px 22px 32px; }
+  .letter { font-size: 1.2rem; }
+  h1 { font-size: 2.1rem; }
+}

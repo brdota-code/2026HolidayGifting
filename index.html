@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>A little thank you</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="snow" aria-hidden="true"></div>
+
+  <main class="card">
+    <!-- Step 1: login -->
+    <section id="login" class="view">
+      <div class="ornament" aria-hidden="true">✦</div>
+      <h1>Happy Holidays</h1>
+      <p class="lede">A small thank you is waiting for you. Please enter the personal code from your email.</p>
+      <form id="login-form" autocomplete="off">
+        <label for="password" class="sr-only">Personal code</label>
+        <input id="password" type="password" placeholder="Your personal code" required autofocus>
+        <button type="submit" class="btn">Open my note</button>
+        <p class="error" id="login-error" role="alert"></p>
+      </form>
+    </section>
+
+    <!-- Step 2: letter + gift choice -->
+    <section id="letter" class="view" hidden>
+      <article class="letter" id="letter-body"></article>
+
+      <div class="divider" aria-hidden="true"><span>✦</span></div>
+
+      <form id="gift-form" novalidate>
+        <h2>Choose your gift</h2>
+        <div id="options" class="options" role="radiogroup" aria-label="Gift options"></div>
+
+        <div id="giftcard-fields" class="fields" hidden>
+          <label for="vendor">Which store would you like your gift card for?</label>
+          <select id="vendor"></select>
+          <label for="delivery-email">Where should we send the gift card?</label>
+          <input id="delivery-email" type="email" placeholder="name@example.com">
+        </div>
+
+        <div id="charity-fields" class="fields" hidden>
+          <label for="charity-name">Which charity would you like us to support?</label>
+          <input id="charity-name" type="text" maxlength="200" placeholder="Charity name">
+          <label for="charity-website">Charity website <span class="optional">(optional, helps us find the right one)</span></label>
+          <input id="charity-website" type="text" maxlength="300" placeholder="www.example.org">
+        </div>
+
+        <div id="note-field" class="fields" hidden>
+          <label for="note">Anything else we should know? <span class="optional">(optional)</span></label>
+          <textarea id="note" rows="2" maxlength="1000"></textarea>
+        </div>
+
+        <button type="submit" class="btn" id="submit-btn">Confirm my choice</button>
+        <p class="error" id="gift-error" role="alert"></p>
+      </form>
+    </section>
+
+    <!-- Step 3: thank you -->
+    <section id="done" class="view" hidden>
+      <div class="ornament" aria-hidden="true">✦</div>
+      <h1>Thank you!</h1>
+      <p class="lede" id="done-summary"></p>
+      <p class="muted">Wishing you a restful and joyful holiday season.</p>
+      <button type="button" class="btn btn-ghost" id="change-btn" hidden>Change my choice</button>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
