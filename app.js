@@ -102,6 +102,7 @@
       el.classList.toggle('selected', el.querySelector('input').checked);
     });
     $('giftcard-fields').hidden = !opt || opt.type !== 'giftcard';
+    $('item-fields').hidden = !opt || opt.type !== 'item';
     $('charity-fields').hidden = !opt || opt.type !== 'charity';
     $('note-field').hidden = !opt;
     $('gift-error').textContent = '';
@@ -115,9 +116,16 @@
         select.dataset.for = opt.id;
       }
     }
+    onVendorChange();
+  }
+
+  function onVendorChange() {
+    $('vendor-other-wrap').hidden = $('vendor').value !== 'Other';
   }
 
   function summaryText(choice) {
+    if (choice.shippingAddress) return 'We have noted your choice: ' + choice.optionLabel + '. We will ship it to the address you gave us.';
+    if (choice.vendor && choice.vendor.indexOf('Other: ') === 0) return 'We have noted your choice: a ' + choice.vendor.slice(7) + ' gift card. It will be on its way to you soon.';
     if (choice.vendor) return 'We have noted your choice: a ' + choice.vendor + ' gift card. It will be on its way to you soon.';
     if (choice.charityName) return 'We have noted your choice: a donation to ' + choice.charityName + '. What a wonderful way to share the holiday spirit.';
     return 'We have noted your choice: ' + choice.optionLabel + '.';
@@ -168,6 +176,9 @@
     const choice = {
       optionId: opt.id,
       vendor: $('vendor').value,
+      vendorOther: $('vendor-other').value.trim(),
+      shippingAddress: $('shipping-address').value.trim(),
+      phone: $('phone').value.trim(),
       deliveryEmail: $('delivery-email').value.trim(),
       charityName: $('charity-name').value.trim(),
       charityWebsite: $('charity-website').value.trim(),
@@ -175,10 +186,14 @@
     };
     if (opt.type === 'giftcard') {
       if (!choice.vendor) { err.textContent = 'Please choose a store for your gift card.'; return; }
+      if (choice.vendor === 'Other' && !choice.vendorOther) { err.textContent = 'Please tell us which gift card you would like.'; return; }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(choice.deliveryEmail)) { err.textContent = 'Please enter a valid email address for your gift card.'; return; }
       choice.charityName = choice.charityWebsite = '';
     } else if (opt.type === 'charity') {
       if (!choice.charityName) { err.textContent = 'Please tell us which charity you would like us to support.'; return; }
+      choice.vendor = choice.deliveryEmail = '';
+    } else if (opt.type === 'item') {
+      if (!choice.shippingAddress) { err.textContent = 'Please enter the address where we should ship your gift.'; return; }
       choice.vendor = choice.deliveryEmail = '';
     }
 
@@ -199,6 +214,7 @@
   });
 
   $('change-btn').addEventListener('click', () => show('letter'));
+  $('vendor').addEventListener('change', onVendorChange);
 
   // ---------------------------------------------------------------------------
   // Snow
@@ -224,9 +240,12 @@
 
   function demoApi(payload) {
     const options = [
-      { id: 'giftcard', type: 'giftcard', label: 'A gift card', description: 'Pick the store you would enjoy most',
-        vendors: ['Decathlon', 'Zalando', 'Fnac', 'Sephora', 'Galeries Lafayette', 'Amazon.fr'] },
-      { id: 'charity', type: 'charity', label: 'Thanks, but I would rather you donate €50 to my preferred charity',
+      { id: 'item-airpods', type: 'item', label: 'Apple AirPods Pro 3', description: 'Wireless earbuds with active noise cancellation' },
+      { id: 'item-yeti', type: 'item', label: 'YETI Roadie 24 Hard Cooler', description: 'A rugged cooler for road trips, tailgates and beach days' },
+      { id: 'item-ninja', type: 'item', label: 'Ninja CREAMi Deluxe', description: 'Makes ice cream, sorbet and frozen drinks at home' },
+      { id: 'giftcard', type: 'giftcard', label: 'A $200 gift card', description: 'Pick the store you would enjoy most',
+        vendors: ['Amazon', 'Target', 'Nike', 'REI', 'Starbucks', 'DoorDash', 'Other'] },
+      { id: 'charity', type: 'charity', label: 'Thanks, but I would rather you donate $200 to my preferred charity',
         description: 'Tell us which charity and we will take care of the rest' },
     ];
     return new Promise((resolve) => setTimeout(() => {
@@ -236,7 +255,7 @@
       if (payload.action === 'login') {
         return resolve({
           ok: true,
-          employee: { firstName: 'Camille', email: 'camille.martin@example.com', country: 'France',
+          employee: { firstName: 'Camille', email: 'camille.martin@example.com', country: 'US',
             message: 'The way you led the pricing diagnostic in the spring set the tone for the whole engagement.' },
           options, previousChoice: null, allowChanges: true,
         });

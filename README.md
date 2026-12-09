@@ -54,14 +54,17 @@ Before the Apps Script URL is set, the site runs in preview mode: use the code `
 
 ### 4. Gift options per country
 
-Edit `COUNTRY_OPTIONS` at the top of `Code.gs` (in the Apps Script editor, then **Deploy > Manage deployments > Edit > New version** for changes to go live).
+Gift options live in the **Options** tab of the Google Sheet, one row per option, shown in the same order on the site. Changes take effect right away, with no need to redeploy the script.
 
-- **France**: gift card (Decathlon, Zalando, Fnac, Sephora, Galeries Lafayette, Amazon.fr) or a €50 donation to a charity of their choice
-- **Germany**: example set, please confirm the stores
-- **US** (also matches "USA" and "United States"): gift card (Amazon, Target, Nike, REI, Starbucks, DoorDash) or a $50 donation, please confirm the stores
-- **DEFAULT**: used for any country not listed
+| Column | What it holds |
+|---|---|
+| Country | `US`, `FRANCE`, ... or `DEFAULT` for anyone whose country has no rows |
+| Type | `item` (physical gift, asks for a shipping address), `giftcard` (store dropdown plus an "Other" choice where they type the store) or `charity` (asks for the charity name and website) |
+| Label | The option's title on the site |
+| Description | One line under the title (optional) |
+| Stores | Gift cards only, separated by commas |
 
-To add a country, copy the France block, rename the key (for example `'SPAIN'`) and adjust the stores. The key must match the Country column (upper or lower case is fine).
+In the Employees tab, "USA" and "United States" also match the `US` rows.
 
 ### 5. Send it out
 

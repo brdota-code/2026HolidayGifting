@@ -26,86 +26,29 @@ const SETTINGS = {
   // Tab names in the Google Sheet
   EMPLOYEES_SHEET: 'Employees',
   RESPONSES_SHEET: 'Responses',
+  OPTIONS_SHEET: 'Options',
 
   // Set to false if you do not want people to change their choice after submitting
   ALLOW_CHANGES: true,
 };
 
 /**
- * Gift options per country. The "Country" column in the Employees tab must
- * match one of these keys (case does not matter). Anyone whose country is not
- * listed gets DEFAULT.
+ * Gift options are read from the "Options" tab, so they can be changed in the
+ * sheet without touching this code. One row per option, shown in sheet order:
  *
- * Option types:
- *   giftcard : shows a vendor dropdown
- *   charity  : shows charity name / website fields
+ *   A Country     : FRANCE, US, ... or DEFAULT for anyone whose country has no rows
+ *   B Type        : item      (a physical gift: asks for a shipping address)
+ *                   giftcard  (store dropdown with an "Other" choice: asks for a delivery email)
+ *                   charity   (asks for the charity name and website)
+ *   C Label       : the option's title on the site
+ *   D Description : one line under the title (optional)
+ *   E Stores      : giftcard only, separated by commas
  */
-const COUNTRY_OPTIONS = {
-  'FRANCE': [
-    {
-      id: 'giftcard',
-      type: 'giftcard',
-      label: 'A gift card',
-      description: 'Pick the store you would enjoy most',
-      vendors: ['Decathlon', 'Zalando', 'Fnac', 'Sephora', 'Galeries Lafayette', 'Amazon.fr'],
-    },
-    {
-      id: 'charity',
-      type: 'charity',
-      label: 'Thanks, but I would rather you donate €50 to my preferred charity',
-      description: 'Tell us which charity and we will take care of the rest',
-    },
-  ],
-
-  // Examples for other countries: confirm vendors before sending
-  'GERMANY': [
-    {
-      id: 'giftcard',
-      type: 'giftcard',
-      label: 'A gift card',
-      description: 'Pick the store you would enjoy most',
-      vendors: ['Decathlon', 'Zalando', 'MediaMarkt', 'Douglas', 'IKEA', 'Amazon.de'],
-    },
-    {
-      id: 'charity',
-      type: 'charity',
-      label: 'Thanks, but I would rather you donate €50 to my preferred charity',
-      description: 'Tell us which charity and we will take care of the rest',
-    },
-  ],
-
-  'US': [
-    {
-      id: 'giftcard',
-      type: 'giftcard',
-      label: 'A gift card',
-      description: 'Pick the store you would enjoy most',
-      vendors: ['Amazon', 'Target', 'Nike', 'REI', 'Starbucks', 'DoorDash'],
-    },
-    {
-      id: 'charity',
-      type: 'charity',
-      label: 'Thanks, but I would rather you donate $50 to my preferred charity',
-      description: 'Tell us which charity and we will take care of the rest',
-    },
-  ],
-
-  'DEFAULT': [
-    {
-      id: 'giftcard',
-      type: 'giftcard',
-      label: 'A gift card',
-      description: 'Pick the store you would enjoy most',
-      vendors: ['Amazon', 'Decathlon', 'Zalando', 'IKEA'],
-    },
-    {
-      id: 'charity',
-      type: 'charity',
-      label: 'Thanks, but I would rather you donate the equivalent of €50 to my preferred charity',
-      description: 'Tell us which charity and we will take care of the rest',
-    },
-  ],
+const COUNTRY_ALIASES = {
+  'USA': 'US', 'UNITED STATES': 'US', 'UNITED STATES OF AMERICA': 'US',
 };
+
+const OTHER_STORE = 'Other';
 
 // ---------------------------------------------------------------------------
 // Web endpoints
@@ -202,23 +145,39 @@ function validateChoice_(raw, options) {
 
   const result = {
     optionId: option.id,
+    optionType: option.type,
     optionLabel: option.label,
     vendor: '',
     charityName: '',
     charityWebsite: '',
-    deliveryEmail: clean_(raw.deliveryEmail, 200),
+    deliveryEmail: '',
+    shippingAddress: '',
+    phone: '',
     note: clean_(raw.note, 1000),
   };
 
   if (option.type === 'giftcard') {
     if (option.vendors.indexOf(raw.vendor) === -1) return { error: 'Please choose a store for your gift card.' };
     result.vendor = raw.vendor;
+    if (raw.vendor === OTHER_STORE) {
+      const other = clean_(raw.vendorOther, 100);
+      if (!other) return { error: 'Please tell us which gift card you would like.' };
+      result.vendor = 'Other: ' + other;
+    }
+    result.deliveryEmail = clean_(raw.deliveryEmail, 200);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(result.deliveryEmail)) return { error: 'Please enter a valid email address for your gift card.' };
   }
 
   if (option.type === 'charity') {
     result.charityName = clean_(raw.charityName, 200);
     result.charityWebsite = clean_(raw.charityWebsite, 300);
     if (!result.charityName) return { error: 'Please tell us which charity you would like us to support.' };
+  }
+
+  if (option.type === 'item') {
+    result.shippingAddress = clean_(raw.shippingAddress, 500);
+    result.phone = clean_(raw.phone, 50);
+    if (!result.shippingAddress) return { error: 'Please enter the address where we should ship your gift.' };
   }
 
   return result;
@@ -260,6 +219,7 @@ function findEmployee_(password) {
 const RESPONSE_HEADERS = [
   'Submitted At', 'Password', 'First Name', 'Last Name', 'Employee Email', 'Country',
   'Choice', 'Vendor', 'Charity Name', 'Charity Website', 'Delivery Email', 'Note', 'Changed?',
+  'Shipping Address', 'Phone',
 ];
 
 function findResponse_(password) {
@@ -272,6 +232,7 @@ function findResponse_(password) {
         optionLabel: rows[i][6],
         vendor: rows[i][7],
         charityName: rows[i][8],
+        shippingAddress: rows[i][13] || '',
       };
     }
   }
@@ -283,6 +244,7 @@ function saveResponse_(employee, choice, isChange) {
     new Date(), employee.password, employee.firstName, employee.lastName, employee.email,
     employee.country, choice.optionLabel, choice.vendor, choice.charityName,
     choice.charityWebsite, choice.deliveryEmail, choice.note, isChange ? 'Yes' : '',
+    choice.shippingAddress, choice.phone,
   ].map(safeCell_));
 }
 
@@ -312,8 +274,28 @@ function getSheet_(name) {
 
 function optionsFor_(country) {
   let key = String(country || '').trim().toUpperCase();
-  if (['USA', 'UNITED STATES', 'UNITED STATES OF AMERICA'].indexOf(key) !== -1) key = 'US';
-  return COUNTRY_OPTIONS[key] || COUNTRY_OPTIONS.DEFAULT;
+  key = COUNTRY_ALIASES[key] || key;
+
+  const rows = getSheet_(SETTINGS.OPTIONS_SHEET).getDataRange().getValues().slice(1)
+    .filter(function (r) { return String(r[0]).trim() && String(r[2]).trim(); });
+  let mine = rows.filter(function (r) { return String(r[0]).trim().toUpperCase() === key; });
+  if (!mine.length) mine = rows.filter(function (r) { return String(r[0]).trim().toUpperCase() === 'DEFAULT'; });
+
+  return mine.map(function (r) {
+    const type = String(r[1]).trim().toLowerCase();
+    const label = String(r[2]).trim();
+    const option = {
+      id: type + '-' + label.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      type: type,
+      label: label,
+      description: String(r[3]).trim(),
+    };
+    if (type === 'giftcard') {
+      option.vendors = String(r[4]).split(',').map(function (v) { return v.trim(); }).filter(String);
+      option.vendors.push(OTHER_STORE);
+    }
+    return option;
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -335,6 +317,8 @@ function sendNotification_(employee, choice, isChange) {
   if (choice.charityName) lines.push(['Charity', choice.charityName]);
   if (choice.charityWebsite) lines.push(['Charity website', choice.charityWebsite]);
   if (choice.deliveryEmail) lines.push(['Send gift card to', choice.deliveryEmail]);
+  if (choice.shippingAddress) lines.push(['Ship to', choice.shippingAddress]);
+  if (choice.phone) lines.push(['Phone', choice.phone]);
   if (choice.note) lines.push(['Note', choice.note]);
   if (isChange) lines.push(['Status', 'This replaces an earlier choice']);
 
@@ -342,7 +326,7 @@ function sendNotification_(employee, choice, isChange) {
   const html = '<table style="font-family:Arial,sans-serif;font-size:14px;border-collapse:collapse">' +
     lines.map(function (l) {
       return '<tr><td style="padding:4px 16px 4px 0;color:#666">' + escapeHtml_(l[0]) +
-        '</td><td style="padding:4px 0"><b>' + escapeHtml_(l[1]) + '</b></td></tr>';
+        '</td><td style="padding:4px 0"><b>' + escapeHtml_(l[1]).replace(/\n/g, '<br>') + '</b></td></tr>';
     }).join('') + '</table>';
 
   const options = { htmlBody: html, name: 'Holiday Gifting' };
@@ -428,7 +412,7 @@ function setupSheet() {
 function sendTestEmail() {
   sendNotification_(
     { firstName: 'Test', lastName: 'Employee', email: '', country: 'France', password: 'TEST' },
-    { optionLabel: 'A gift card', vendor: 'Decathlon', charityName: '', charityWebsite: '', deliveryEmail: 'test@example.com', note: '' },
+    { optionLabel: 'A gift card', vendor: 'Decathlon', charityName: '', charityWebsite: '', deliveryEmail: 'test@example.com', shippingAddress: '', phone: '', note: '' },
     false
   );
 }
