@@ -74,6 +74,22 @@ const COUNTRY_OPTIONS = {
     },
   ],
 
+  'US': [
+    {
+      id: 'giftcard',
+      type: 'giftcard',
+      label: 'A gift card',
+      description: 'Pick the store you would enjoy most',
+      vendors: ['Amazon', 'Target', 'Nike', 'REI', 'Starbucks', 'DoorDash'],
+    },
+    {
+      id: 'charity',
+      type: 'charity',
+      label: 'Thanks, but I would rather you donate $50 to my preferred charity',
+      description: 'Tell us which charity and we will take care of the rest',
+    },
+  ],
+
   'DEFAULT': [
     {
       id: 'giftcard',
@@ -295,7 +311,8 @@ function getSheet_(name) {
 }
 
 function optionsFor_(country) {
-  const key = String(country || '').trim().toUpperCase();
+  let key = String(country || '').trim().toUpperCase();
+  if (['USA', 'UNITED STATES', 'UNITED STATES OF AMERICA'].indexOf(key) !== -1) key = 'US';
   return COUNTRY_OPTIONS[key] || COUNTRY_OPTIONS.DEFAULT;
 }
 

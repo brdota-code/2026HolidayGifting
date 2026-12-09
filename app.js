@@ -42,7 +42,10 @@
   }
 
   function renderLetter() {
-    const { firstName, message } = session.employee;
+    const { firstName } = session.employee;
+    // Make sure the personal message ends with punctuation so the next sentence reads naturally
+    let message = (session.employee.message || '').trim();
+    if (message && !/[.!?)"']$/.test(message)) message += '.';
     const body = $('letter-body');
     body.innerHTML = '';
     LETTER.forEach((tpl) => {
