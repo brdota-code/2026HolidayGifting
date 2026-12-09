@@ -44,6 +44,11 @@ Notes on the columns:
 
 ### 3. Connect the website
 
+**Netlify (recommended):** in Netlify choose Add new site > Import an existing project > GitHub, pick this repository and the `main` branch, leave the build command empty and the publish directory as `.`, then Deploy. `netlify.toml` already holds these settings. Every push to `main` redeploys the site. To get a friendlier link, go to Site configuration > Change site name.
+
+**GitHub Pages (alternative):**
+
+
 1. Open `config.js` and paste the URL into `API_URL`
 2. Check that `SIGNATURE` shows the name you want at the bottom of the letter
 3. Commit the change to the `main` branch
