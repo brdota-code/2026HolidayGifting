@@ -58,6 +58,7 @@ Edit `COUNTRY_OPTIONS` at the top of `Code.gs` (in the Apps Script editor, then 
 
 - **France**: gift card (Decathlon, Zalando, Fnac, Sephora, Galeries Lafayette, Amazon.fr) or a €50 donation to a charity of their choice
 - **Germany**: example set, please confirm the stores
+- **US** (also matches "USA" and "United States"): gift card (Amazon, Target, Nike, REI, Starbucks, DoorDash) or a $50 donation, please confirm the stores
 - **DEFAULT**: used for any country not listed
 
 To add a country, copy the France block, rename the key (for example `'SPAIN'`) and adjust the stores. The key must match the Country column (upper or lower case is fine).
