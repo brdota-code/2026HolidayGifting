@@ -37,6 +37,11 @@
         <h2>Choose your gift</h2>
         <div id="options" class="options" role="radiogroup" aria-label="Gift options"></div>
 
+        <div id="ask-fields" class="fields" hidden>
+          <label for="details" id="details-label"></label>
+          <input id="details" type="text" maxlength="300">
+        </div>
+
         <div id="giftcard-fields" class="fields" hidden>
           <label for="vendor">Which store would you like your gift card for?</label>
           <select id="vendor"></select>
@@ -44,12 +49,12 @@
             <label for="vendor-other">Which gift card would you like?</label>
             <input id="vendor-other" type="text" maxlength="100" placeholder="Store name">
           </div>
-          <label for="delivery-email">Where should we send the gift card?</label>
+          <label for="delivery-email">Email address to send your gift card to</label>
           <input id="delivery-email" type="email" placeholder="name@example.com">
         </div>
 
         <div id="item-fields" class="fields" hidden>
-          <label for="shipping-address">Where should we ship your gift?</label>
+          <label for="shipping-address">Shipping address <span class="optional">(so we can order it for you)</span></label>
           <textarea id="shipping-address" rows="3" maxlength="500" placeholder="Full name, street, apartment, city, state, ZIP code"></textarea>
           <label for="phone">Phone number <span class="optional">(optional, for the delivery)</span></label>
           <input id="phone" type="tel" maxlength="50">

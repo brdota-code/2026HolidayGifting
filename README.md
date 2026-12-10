@@ -68,6 +68,8 @@ Gift options live in the **Options** tab of the Google Sheet, one row per option
 | Label | The option's title on the site |
 | Description | One line under the title (optional) |
 | Stores | Gift cards only, separated by commas |
+| Question | Optional. An extra question the person must answer, for example "Which Le Labo fragrance would you like?" |
+| Only for | Optional. Names (first name or full name) separated by commas. Blank means everyone in that country |
 
 In the Employees tab, "USA" and "United States" also match the `US` rows.
 

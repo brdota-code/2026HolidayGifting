@@ -103,6 +103,8 @@
     });
     $('giftcard-fields').hidden = !opt || opt.type !== 'giftcard';
     $('item-fields').hidden = !opt || opt.type !== 'item';
+    $('ask-fields').hidden = !opt || !opt.ask;
+    $('details-label').textContent = (opt && opt.ask) || '';
     $('charity-fields').hidden = !opt || opt.type !== 'charity';
     $('note-field').hidden = !opt;
     $('gift-error').textContent = '';
@@ -124,7 +126,7 @@
   }
 
   function summaryText(choice) {
-    if (choice.shippingAddress) return 'We have noted your choice: ' + choice.optionLabel + '. We will ship it to the address you gave us.';
+    if (choice.shippingAddress) return 'We have noted your choice: ' + choice.optionLabel + (choice.details ? ' (' + choice.details + ')' : '') + '. We will ship it to the address you gave us.';
     if (choice.vendor && choice.vendor.indexOf('Other: ') === 0) return 'We have noted your choice: a ' + choice.vendor.slice(7) + ' gift card. It will be on its way to you soon.';
     if (choice.vendor) return 'We have noted your choice: a ' + choice.vendor + ' gift card. It will be on its way to you soon.';
     if (choice.charityName) return 'We have noted your choice: a donation to ' + choice.charityName + '. What a wonderful way to share the holiday spirit.';
@@ -173,12 +175,14 @@
     err.textContent = '';
 
     if (!opt) { err.textContent = 'Please choose one of the options.'; return; }
+    if (opt.ask && !$('details').value.trim()) { err.textContent = 'Please answer: ' + opt.ask; return; }
     const choice = {
       optionId: opt.id,
       vendor: $('vendor').value,
       vendorOther: $('vendor-other').value.trim(),
       shippingAddress: $('shipping-address').value.trim(),
       phone: $('phone').value.trim(),
+      details: opt.ask ? $('details').value.trim() : '',
       deliveryEmail: $('delivery-email').value.trim(),
       charityName: $('charity-name').value.trim(),
       charityWebsite: $('charity-website').value.trim(),
@@ -241,8 +245,7 @@
   function demoApi(payload) {
     const options = [
       { id: 'item-airpods', type: 'item', label: 'Apple AirPods Pro 3', description: 'Wireless earbuds with active noise cancellation' },
-      { id: 'item-yeti', type: 'item', label: 'YETI Roadie 24 Hard Cooler', description: 'A rugged cooler for road trips, tailgates and beach days' },
-      { id: 'item-ninja', type: 'item', label: 'Ninja CREAMi Deluxe', description: 'Makes ice cream, sorbet and frozen drinks at home' },
+      { id: 'item-lelabo', type: 'item', label: 'Le Labo fragrance (50ml)', description: 'Your choice of scent', ask: 'Which Le Labo fragrance would you like?' },
       { id: 'giftcard', type: 'giftcard', label: 'A $200 gift card', description: 'Pick the store you would enjoy most',
         vendors: ['Amazon', 'Target', 'Nike', 'REI', 'Starbucks', 'DoorDash', 'Other'] },
       { id: 'charity', type: 'charity', label: 'Thanks, but I would rather you donate $200 to my preferred charity',

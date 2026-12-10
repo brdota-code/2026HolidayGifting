@@ -43,6 +43,10 @@ const SETTINGS = {
  *   C Label       : the option's title on the site
  *   D Description : one line under the title (optional)
  *   E Stores      : giftcard only, separated by commas
+ *   F Question    : optional extra question the person must answer, e.g.
+ *                   "Which Le Labo fragrance would you like?"
+ *   G Only for    : optional names (first name or full name), separated by
+ *                   commas. Blank means everyone in that country
  */
 const COUNTRY_ALIASES = {
   'USA': 'US', 'UNITED STATES': 'US', 'UNITED STATES OF AMERICA': 'US',
@@ -99,7 +103,7 @@ function handleLogin_(body) {
       country: employee.country,
       message: employee.message,
     },
-    options: optionsFor_(employee.country),
+    options: optionsFor_(employee),
     previousChoice: previous,
     allowChanges: SETTINGS.ALLOW_CHANGES,
   };
@@ -120,7 +124,7 @@ function handleSubmit_(body) {
     return { ok: false, error: 'Your choice has already been recorded.' };
   }
 
-  const choice = validateChoice_(body.choice || {}, optionsFor_(employee.country));
+  const choice = validateChoice_(body.choice || {}, optionsFor_(employee));
   if (choice.error) return { ok: false, error: choice.error };
 
   const lock = LockService.getScriptLock();
@@ -153,8 +157,14 @@ function validateChoice_(raw, options) {
     deliveryEmail: '',
     shippingAddress: '',
     phone: '',
+    details: '',
     note: clean_(raw.note, 1000),
   };
+
+  if (option.ask) {
+    result.details = clean_(raw.details, 300);
+    if (!result.details) return { error: 'Please answer: ' + option.ask };
+  }
 
   if (option.type === 'giftcard') {
     if (option.vendors.indexOf(raw.vendor) === -1) return { error: 'Please choose a store for your gift card.' };
@@ -219,7 +229,7 @@ function findEmployee_(password) {
 const RESPONSE_HEADERS = [
   'Submitted At', 'Password', 'First Name', 'Last Name', 'Employee Email', 'Country',
   'Choice', 'Vendor', 'Charity Name', 'Charity Website', 'Delivery Email', 'Note', 'Changed?',
-  'Shipping Address', 'Phone',
+  'Shipping Address', 'Phone', 'Details',
 ];
 
 function findResponse_(password) {
@@ -233,6 +243,7 @@ function findResponse_(password) {
         vendor: rows[i][7],
         charityName: rows[i][8],
         shippingAddress: rows[i][13] || '',
+        details: rows[i][15] || '',
       };
     }
   }
@@ -244,7 +255,7 @@ function saveResponse_(employee, choice, isChange) {
     new Date(), employee.password, employee.firstName, employee.lastName, employee.email,
     employee.country, choice.optionLabel, choice.vendor, choice.charityName,
     choice.charityWebsite, choice.deliveryEmail, choice.note, isChange ? 'Yes' : '',
-    choice.shippingAddress, choice.phone,
+    choice.shippingAddress, choice.phone, choice.details,
   ].map(safeCell_));
 }
 
@@ -272,14 +283,22 @@ function getSheet_(name) {
   return sheet;
 }
 
-function optionsFor_(country) {
-  let key = String(country || '').trim().toUpperCase();
+function optionsFor_(employee) {
+  let key = String(employee.country || '').trim().toUpperCase();
   key = COUNTRY_ALIASES[key] || key;
+  const first = String(employee.firstName || '').trim().toLowerCase();
+  const full = (String(employee.firstName || '') + ' ' + String(employee.lastName || '')).trim().toLowerCase();
 
   const rows = getSheet_(SETTINGS.OPTIONS_SHEET).getDataRange().getValues().slice(1)
     .filter(function (r) { return String(r[0]).trim() && String(r[2]).trim(); });
   let mine = rows.filter(function (r) { return String(r[0]).trim().toUpperCase() === key; });
   if (!mine.length) mine = rows.filter(function (r) { return String(r[0]).trim().toUpperCase() === 'DEFAULT'; });
+
+  // Column G "Only for": names separated by commas. Blank means everyone in that country.
+  mine = mine.filter(function (r) {
+    const onlyFor = String(r[6] || '').split(',').map(function (n) { return n.trim().toLowerCase(); }).filter(String);
+    return !onlyFor.length || onlyFor.indexOf(full) !== -1 || onlyFor.indexOf(first) !== -1;
+  });
 
   return mine.map(function (r) {
     const type = String(r[1]).trim().toLowerCase();
@@ -289,6 +308,7 @@ function optionsFor_(country) {
       type: type,
       label: label,
       description: String(r[3]).trim(),
+      ask: String(r[5] || '').trim(),
     };
     if (type === 'giftcard') {
       option.vendors = String(r[4]).split(',').map(function (v) { return v.trim(); }).filter(String);
@@ -313,6 +333,7 @@ function sendNotification_(employee, choice, isChange) {
     ['Country', employee.country],
     ['Choice', choice.optionLabel],
   ];
+  if (choice.details) lines.push(['Details', choice.details]);
   if (choice.vendor) lines.push(['Gift card store', choice.vendor]);
   if (choice.charityName) lines.push(['Charity', choice.charityName]);
   if (choice.charityWebsite) lines.push(['Charity website', choice.charityWebsite]);
@@ -412,7 +433,7 @@ function setupSheet() {
 function sendTestEmail() {
   sendNotification_(
     { firstName: 'Test', lastName: 'Employee', email: '', country: 'France', password: 'TEST' },
-    { optionLabel: 'A gift card', vendor: 'Decathlon', charityName: '', charityWebsite: '', deliveryEmail: 'test@example.com', shippingAddress: '', phone: '', note: '' },
+    { optionLabel: 'A gift card', vendor: 'Decathlon', charityName: '', charityWebsite: '', deliveryEmail: 'test@example.com', shippingAddress: '', phone: '', details: '', note: '' },
     false
   );
 }
