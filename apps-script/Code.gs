@@ -72,7 +72,7 @@ function doPost(e) {
     return json_({ ok: false, error: 'Unknown action' });
   } catch (err) {
     console.error(err);
-    return json_({ ok: false, error: 'Something went wrong on our side. Please try again in a minute.' });
+    return json_({ ok: false, error: 'Something went wrong. Please try again in a minute.' });
   }
 }
 
@@ -171,7 +171,7 @@ function validateChoice_(raw, options) {
     result.vendor = raw.vendor;
     if (raw.vendor === OTHER_STORE) {
       const other = clean_(raw.vendorOther, 100);
-      if (!other) return { error: 'Please tell us which gift card you would like.' };
+      if (!other) return { error: 'Please tell me which gift card you would like.' };
       result.vendor = 'Other: ' + other;
     }
     result.deliveryEmail = clean_(raw.deliveryEmail, 200);
@@ -181,13 +181,13 @@ function validateChoice_(raw, options) {
   if (option.type === 'charity') {
     result.charityName = clean_(raw.charityName, 200);
     result.charityWebsite = clean_(raw.charityWebsite, 300);
-    if (!result.charityName) return { error: 'Please tell us which charity you would like us to support.' };
+    if (!result.charityName) return { error: 'Please tell me which charity you would like me to support.' };
   }
 
   if (option.type === 'item') {
     result.shippingAddress = clean_(raw.shippingAddress, 500);
     result.phone = clean_(raw.phone, 50);
-    if (!result.shippingAddress) return { error: 'Please enter the address where we should ship your gift.' };
+    if (!result.shippingAddress) return { error: 'Please enter the address where I should ship your gift.' };
   }
 
   return result;

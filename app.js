@@ -126,11 +126,11 @@
   }
 
   function summaryText(choice) {
-    if (choice.shippingAddress) return 'We have noted your choice: ' + choice.optionLabel + (choice.details ? ' (' + choice.details + ')' : '') + '. We will ship it to the address you gave us.';
-    if (choice.vendor && choice.vendor.indexOf('Other: ') === 0) return 'We have noted your choice: a ' + choice.vendor.slice(7) + ' gift card. It will be on its way to you soon.';
-    if (choice.vendor) return 'We have noted your choice: a ' + choice.vendor + ' gift card. It will be on its way to you soon.';
-    if (choice.charityName) return 'We have noted your choice: a donation to ' + choice.charityName + '. What a wonderful way to share the holiday spirit.';
-    return 'We have noted your choice: ' + choice.optionLabel + '.';
+    if (choice.shippingAddress) return 'I have noted your choice: ' + choice.optionLabel + (choice.details ? ' (' + choice.details + ')' : '') + '. I will ship it to the address you gave me.';
+    if (choice.vendor && choice.vendor.indexOf('Other: ') === 0) return 'I have noted your choice: a ' + choice.vendor.slice(7) + ' gift card. It will be on its way to you soon.';
+    if (choice.vendor) return 'I have noted your choice: a ' + choice.vendor + ' gift card. It will be on its way to you soon.';
+    if (choice.charityName) return 'I have noted your choice: a donation to ' + choice.charityName + '. What a wonderful way to share the holiday spirit.';
+    return 'I have noted your choice: ' + choice.optionLabel + '.';
   }
 
   function showDone(choice) {
@@ -161,7 +161,7 @@
       if (res.previousChoice) showDone(res.previousChoice);
       else show('letter');
     } catch (err) {
-      $('login-error').textContent = 'We could not connect. Please check your internet connection and try again.';
+      $('login-error').textContent = 'Could not connect. Please check your internet connection and try again.';
     } finally {
       btn.disabled = false;
       btn.textContent = 'Open my note';
@@ -190,14 +190,14 @@
     };
     if (opt.type === 'giftcard') {
       if (!choice.vendor) { err.textContent = 'Please choose a store for your gift card.'; return; }
-      if (choice.vendor === 'Other' && !choice.vendorOther) { err.textContent = 'Please tell us which gift card you would like.'; return; }
+      if (choice.vendor === 'Other' && !choice.vendorOther) { err.textContent = 'Please tell me which gift card you would like.'; return; }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(choice.deliveryEmail)) { err.textContent = 'Please enter a valid email address for your gift card.'; return; }
       choice.charityName = choice.charityWebsite = '';
     } else if (opt.type === 'charity') {
-      if (!choice.charityName) { err.textContent = 'Please tell us which charity you would like us to support.'; return; }
+      if (!choice.charityName) { err.textContent = 'Please tell me which charity you would like me to support.'; return; }
       choice.vendor = choice.deliveryEmail = '';
     } else if (opt.type === 'item') {
-      if (!choice.shippingAddress) { err.textContent = 'Please enter the address where we should ship your gift.'; return; }
+      if (!choice.shippingAddress) { err.textContent = 'Please enter the address where I should ship your gift.'; return; }
       choice.vendor = choice.deliveryEmail = '';
     }
 
@@ -210,7 +210,7 @@
       session.previousChoice = res.choice;
       showDone(res.choice);
     } catch (ex) {
-      err.textContent = 'We could not send your choice. Please try again.';
+      err.textContent = 'Your choice could not be sent. Please try again.';
     } finally {
       btn.disabled = false;
       btn.textContent = 'Confirm my choice';
@@ -249,7 +249,7 @@
       { id: 'giftcard', type: 'giftcard', label: 'A $200 gift card', description: 'Pick the store you would enjoy most',
         vendors: ['Amazon', 'Target', 'Nike', 'REI', 'Starbucks', 'DoorDash', 'Other'] },
       { id: 'charity', type: 'charity', label: 'Thanks, but I would rather you donate $200 to my preferred charity',
-        description: 'Tell us which charity and we will take care of the rest' },
+        description: 'Tell me which charity and I will take care of the rest' },
     ];
     return new Promise((resolve) => setTimeout(() => {
       if (String(payload.password).toUpperCase() !== 'DEMO') {
